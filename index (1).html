@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de presença · Professora Jaqueline Gomes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --verde-forte: #15513a;
+  --verde: #1e6b4a;
+  --verde-vivo: #4ba86b;
+  --lima: #cfeba6;
+  --creme: #f3f6f1;
+  --branco: #ffffff;
+  --tinta: #16241c;
+  --suave: #5c6b62;
+  --linha: #dfe7e0;
+  --ok: #23804c;
+  --ok-fundo: #e3f4e9;
+  --alerta: #a63a2b;
+  --alerta-fundo: #fbe9e5;
+  color-scheme: light;
+  font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--tinta);
+  background: var(--creme);
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; }
+
+/* Faixa de topo com a identidade da escola */
+.topo {
+  background: var(--verde-forte);
+  color: var(--branco);
+  padding: 36px 20px 92px;
+  text-align: center;
+}
+.logo {
+  width: 104px;
+  height: 104px;
+  display: block;
+  margin: 0 auto 18px;
+  filter: drop-shadow(0 6px 16px #00000033);
+}
+.topo h1 {
+  margin: 0;
+  font-size: clamp(24px, 6vw, 30px);
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+.topo .subtitulo {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--lima);
+  font-weight: 500;
+}
+
+main {
+  max-width: 480px;
+  margin: -64px auto 0;
+  padding: 0 16px 32px;
+}
+
+.cartao {
+  background: var(--branco);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 12px 36px #15513a1f;
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.campo label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--suave);
+  margin-bottom: 6px;
+}
+.campo input {
+  width: 100%;
+  min-height: 56px;
+  border: 1.5px solid var(--linha);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--tinta);
+  background: #fafcfa;
+  transition: border-color .15s ease, background .15s ease;
+}
+.campo input:focus {
+  outline: none;
+  border-color: var(--verde-vivo);
+  background: var(--branco);
+  box-shadow: 0 0 0 4px #4ba86b29;
+}
+.campo input[aria-invalid="true"] { border-color: var(--alerta); }
+#erro {
+  color: var(--alerta);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  min-height: 0;
+  margin: 10px 2px 0;
+}
+#erro:empty { display: none; }
+
+/* Resultado */
+.resultado {
+  margin-top: 24px;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+.anel { position: relative; width: 196px; height: 196px; }
+.anel svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.anel .trilho { stroke: var(--linha); }
+.anel .progresso {
+  stroke: var(--verde-vivo);
+  stroke-linecap: round;
+  transition: stroke-dashoffset .4s ease, stroke .3s ease;
+}
+.anel .centro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.anel output {
+  font-size: 40px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1;
+}
+.anel small {
+  font-size: 13px;
+  color: var(--suave);
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.status {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--linha);
+  color: var(--suave);
+}
+.status[data-nivel="ok"] { background: var(--ok-fundo); color: var(--ok); }
+.status[data-nivel="baixo"] { background: var(--alerta-fundo); color: var(--alerta); }
+
+.resumo {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.resumo div {
+  background: var(--creme);
+  border-radius: 16px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+.resumo span {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--suave);
+}
+.resumo output {
+  display: block;
+  font-size: 24px;
+  font-weight: 800;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+button#limpar {
+  margin-top: 20px;
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--verde);
+  color: var(--branco);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+button#limpar:hover { background: var(--verde-forte); }
+button#limpar:focus-visible { outline: 3px solid var(--lima); outline-offset: 2px; }
+
+footer {
+  color: var(--suave);
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 22px 8px 0;
+}
+footer strong { color: var(--tinta); }
+
+@media (max-width: 360px) {
+  .campos { grid-template-columns: 1fr; }
+  .cartao { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anel .progresso, .campo input, button#limpar { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <img class="logo" src="assets/logo.png" alt="Logo do Educandário Angelo Gomes">
+  <h1>Calculadora de presença</h1>
+  <p class="subtitulo">Professora Jaqueline Gomes</p>
+</header>
+
+<main>
+  <section class="cartao" aria-label="Cálculo de presença">
+    <div class="campos">
+      <div class="campo">
+        <label for="total">Total de aulas</label>
+        <input id="total" type="number" inputmode="numeric" min="1" step="1" value="280" aria-describedby="erro">
+      </div>
+      <div class="campo">
+        <label for="faltas">Faltas</label>
+        <input id="faltas" type="number" inputmode="numeric" min="0" step="1" placeholder="Ex.: 28" aria-describedby="erro" autocomplete="off">
+      </div>
+    </div>
+    <p id="erro" role="status"></p>
+
+    <div class="resultado" aria-live="polite" aria-atomic="true">
+      <div class="anel">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="trilho" cx="60" cy="60" r="52" fill="none" stroke-width="12"></circle>
+          <circle id="progresso" class="progresso" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+        </svg>
+        <div class="centro">
+          <output id="presenca">—</output>
+          <small>de presença</small>
+        </div>
+      </div>
+
+      <span id="status" class="status" data-nivel="neutro">Informe os dados</span>
+
+      <div class="resumo">
+        <div><span>Aulas presentes</span><output id="presentes">—</output></div>
+        <div><span>Percentual de faltas</span><output id="percentFaltas">—</output></div>
+      </div>
+    </div>
+
+    <button id="limpar" type="button">Próximo estudante</button>
+  </section>
+
+  <footer>
+    <strong>Frequência</strong> = (total de aulas − faltas) ÷ total de aulas × 100<br>
+    Mínimo exigido: 75%. Resultados arredondados em até 2 casas decimais.
+  </footer>
+</main>
+
+<script>
+'use strict';
+const LIMITE = 75;
+const CIRCUNFERENCIA = 2 * Math.PI * 52;
+const total = document.getElementById('total');
+const faltas = document.getElementById('faltas');
+const erro = document.getElementById('erro');
+const anel = document.getElementById('progresso');
+const status = document.getElementById('status');
+const formatar = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+const inteiro = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+
+function calcular() {
+  const t = total.valueAsNumber, f = faltas.valueAsNumber;
+  const totalValido = Number.isSafeInteger(t) && t > 0;
+  const faltasValido = Number.isSafeInteger(f) && f >= 0 && f <= t;
+
+  faltas.max = totalValido ? String(t) : '';
+  total.setAttribute('aria-invalid', String(!totalValido));
+  faltas.setAttribute('aria-invalid', String(totalValido && (faltas.value !== '' || faltas.validity.badInput) && !faltasValido));
+
+  let mensagem = '';
+  if (!totalValido) mensagem = 'Informe um total inteiro de aulas maior que zero.';
+  else if (faltas.validity.badInput || (faltas.value !== '' && !faltasValido)) mensagem = 'Informe um número inteiro de faltas entre 0 e ' + inteiro.format(t) + '.';
+  erro.textContent = mensagem;
+
+  const pronto = totalValido && faltasValido;
+  const p = pronto ? (t - f) / t * 100 : 0;
+
+  document.getElementById('presenca').textContent = pronto ? formatar.format(p) + '%' : '—';
+  document.getElementById('presentes').textContent = pronto ? inteiro.format(t - f) : '—';
+  document.getElementById('percentFaltas').textContent = pronto ? formatar.format(f / t * 100) + '%' : '—';
+
+  anel.style.strokeDashoffset = String(CIRCUNFERENCIA * (1 - p / 100));
+  anel.style.stroke = pronto && p < LIMITE ? 'var(--alerta)' : 'var(--verde-vivo)';
+
+  if (!pronto) {
+    status.textContent = 'Informe os dados';
+    status.dataset.nivel = 'neutro';
+  } else if (p >= LIMITE) {
+    status.textContent = 'Acima do mínimo de 75%';
+    status.dataset.nivel = 'ok';
+  } else {
+    status.textContent = 'Abaixo do mínimo de 75%';
+    status.dataset.nivel = 'baixo';
+  }
+}
+
+total.addEventListener('input', calcular);
+faltas.addEventListener('input', calcular);
+document.getElementById('limpar').addEventListener('click', () => {
+  faltas.value = '';
+  calcular();
+  faltas.focus();
+});
+calcular();
+</script>
+</body>
+</html>
